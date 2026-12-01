@@ -18,10 +18,7 @@ bootstrap/cache/*
 Thumbs.db
 
 # Perkakas AI agent (tidak diperlukan untuk menjalankan aplikasi)
-<<<<<<< HEAD
-=======
 .freebuff/
->>>>>>> ca4f9ef0f5cd3b91e1620561d75c1ffcb6d71d9d
 .agents/
 .claude/
 .cursor/
@@ -30,3 +27,7 @@ CLAUDE.md
 .mcp.json
 opencode.json
 boost.json
+
+# Database lokal
+/database/*.sqlite
+!/database/titipos.sqlite
