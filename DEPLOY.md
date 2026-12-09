@@ -73,6 +73,61 @@ Catatan Free plan Railway: 0,5 GB RAM, 1 vCPU, $5 pemakaian per bulan, dan servi
 saat idle lalu bangun lagi ketika diakses. Untuk pemakaian nyata jangka panjang, paket Hobby
 ($5/bulan) atau VPS/cPanel murah lebih hemat.
 
+## Gratis permanen tanpa kartu: alwaysdata (PHP hosting)
+
+Kalau Railway sedang kehabisan kredit dan Render meminta kartu, **alwaysdata** punya paket Free
+permanen tanpa kartu: PHP 8.3–8.5, PostgreSQL, SSH, 1 GB disk, 256 MB RAM, alamat
+`<akun>.alwaysdata.net`. Tidak memakai Docker; aplikasi dijalankan Apache + PHP FastCGI.
+
+1. Daftar di [alwaysdata.com](https://www.alwaysdata.com/) → pilih **Free** (tanpa kartu).
+2. **Databases** → **PostgreSQL** → tambah database. Catat host, port, user, password, dan nama database.
+3. **Environment** → **PHP** → pilih **8.3**.
+4. **Remote access** → **SSH/SFTP** → pastikan user SSH aktif (password atau kunci).
+5. Masuk lewat SSH, lalu ambil kode dan pasang dependensi:
+
+   ```bash
+   ssh <akun>@ssh-<akun>.alwaysdata.net
+   mkdir -p ~/www && cd ~/www
+   git clone https://github.com/rakhasukendra/TitipOS.git titipos
+   cd titipos
+   composer install --no-dev --optimize-autoloader --no-interaction
+   cp .env.example .env && nano .env
+   ```
+
+   Isi `.env` (ganti nilai bertanda kurung):
+
+   ```
+   APP_NAME=TitipOS
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=
+   APP_URL=https://<akun>.alwaysdata.net
+   APP_LOCALE=id
+   LOG_CHANNEL=daily
+   DB_CONNECTION=pgsql
+   DB_URL=postgresql://<user>:<password>@<host>:5432/<database>
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   QUEUE_CONNECTION=database
+   ```
+
+6. Masih di SSH, siapkan database dan cache:
+
+   ```bash
+   php artisan key:generate
+   php artisan migrate --force
+   php artisan app:seed-if-empty
+   php artisan optimize
+   ```
+
+7. **Web** → **Sites** → **Add a site**: tipe **PHP**, versi **8.3**, root directory
+   `~/www/titipos/public`, alamat `<akun>.alwaysdata.net`. Aktifkan HTTPS (Let's Encrypt).
+8. Buka `https://<akun>.alwaysdata.net`, login `admin@example.com` / `password`, lalu ganti password.
+
+Batasan paket Free: 256 MB RAM per proses, 1 GB disk (termasuk database), hanya untuk penggunaan
+pribadi, alamat hanya `alwaysdata.net`, dan tidak boleh menjalankan service/daemon latar.
+Untuk update: `cd ~/www/titipos && git pull && php artisan migrate --force && php artisan optimize`.
+
 ## Batasan paket gratis Render (perlu diketahui)
 
 - Web service **tidur setelah 15 menit tanpa trafik**; permintaan berikutnya butuh ±1 menit
