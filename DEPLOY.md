@@ -42,38 +42,36 @@ kode langsung dari GitHub, membuat HTTPS otomatis, dan database dibuat dari satu
 `git push` ke branch `main` → Render deploy otomatis. Migrasi dijalankan ulang, seeding
 dilewati karena database sudah berisi user.
 
-## Alternatif tanpa kartu kredit: Zeabur
+## Alternatif tanpa kartu kredit: Railway
 
 Render kadang meminta verifikasi kartu meski paketnya gratis. Kalau tidak mau memakai kartu,
-**Zeabur** bisa memakai `Dockerfile` yang sama dan paket Free Trial-nya tidak memerlukan kartu
-(dapat kredit $5/bulan).
+**Railway** memakai `Dockerfile` yang sama dan Free plan-nya tidak memerlukan kartu
+($5 pemakaian gratis per bulan, aplikasi tidur saat idle).
 
-1. Daftar di [zeabur.com](https://zeabur.com) dengan akun GitHub, buat project baru.
-2. **Add Service** → **Git** → pilih repo **TitipOS** → Zeabur mendeteksi `Dockerfile` dan
-   membangun image tanpa konfigurasi tambahan.
-3. **Add Service** → **Database** → **PostgreSQL**.
-4. Di service aplikasi, tab **Variables**, isi:
+1. Daftar di [railway.com](https://railway.com) dengan akun GitHub → **New Project** →
+   **Deploy from GitHub repo** → pilih repo **TitipOS**. Railway memakai `Dockerfile` di root.
+2. Di project yang sama: **Create** → **Database** → **Add PostgreSQL**.
+3. Di service aplikasi, tab **Variables**, isi:
 
    | Variabel | Nilai |
    | --- | --- |
    | `APP_ENV` | `production` |
    | `APP_DEBUG` | `false` |
    | `APP_KEY` | `base64:...` dari `openssl rand -base64 32` |
-   | `APP_URL` | domain yang diberikan Zeabur, mis. `https://titipos.zeabur.app` |
+   | `APP_URL` | domain Railway, mis. `https://titipos-production.up.railway.app` |
    | `LOG_CHANNEL` | `stderr` |
    | `DB_CONNECTION` | `pgsql` |
-   | `DB_URL` | `${POSTGRES_CONNECTION_STRING}` |
+   | `DB_URL` | `${{Postgres.DATABASE_URL}}` |
    | `SESSION_DRIVER` | `database` |
    | `CACHE_STORE` | `database` |
    | `QUEUE_CONNECTION` | `database` |
-   | `PORT` | `8080` |
 
-5. Di tab **Networking**, pastikan service memakai port `8080` dan buat domain publik.
-6. Migrasi dan seeding berjalan otomatis saat container start, sama seperti di Render.
+4. Tab **Settings** → **Networking** → **Generate Domain**, lalu samakan `APP_URL` dengan domain itu.
+5. Migrasi dan seeding berjalan otomatis saat container start, sama seperti di Render.
 
-Kredit gratis $5/bulan dihitung dari pemakaian memori (±$10/GB/bulan) dan egress; aplikasi
-kecil biasanya memakai $2–3/bulan. Kalau kredit habis, service berhenti sampai bulan berikutnya.
-Untuk pemakaian nyata jangka panjang, hosting berbayar murah (VPS atau cPanel) lebih hemat.
+Catatan Free plan Railway: 0,5 GB RAM, 1 vCPU, $5 pemakaian per bulan, dan service berhenti
+saat idle lalu bangun lagi ketika diakses. Untuk pemakaian nyata jangka panjang, paket Hobby
+($5/bulan) atau VPS/cPanel murah lebih hemat.
 
 ## Batasan paket gratis Render (perlu diketahui)
 
