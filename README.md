@@ -46,6 +46,11 @@ Dibuat oleh `php artisan migrate --seed`:
 | Store Manager | `store@example.com` | `password` |
 | Admin | `admin@example.com` | `password` |
 
+## Deploy ke web
+
+Konfigurasi Docker + Render (termasuk database PostgreSQL dan langkah-langkahnya) ada di
+[DEPLOY.md](DEPLOY.md).
+
 ## Perintah berguna
 
 ```bash
