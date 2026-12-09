@@ -42,6 +42,39 @@ kode langsung dari GitHub, membuat HTTPS otomatis, dan database dibuat dari satu
 `git push` ke branch `main` → Render deploy otomatis. Migrasi dijalankan ulang, seeding
 dilewati karena database sudah berisi user.
 
+## Alternatif tanpa kartu kredit: Zeabur
+
+Render kadang meminta verifikasi kartu meski paketnya gratis. Kalau tidak mau memakai kartu,
+**Zeabur** bisa memakai `Dockerfile` yang sama dan paket Free Trial-nya tidak memerlukan kartu
+(dapat kredit $5/bulan).
+
+1. Daftar di [zeabur.com](https://zeabur.com) dengan akun GitHub, buat project baru.
+2. **Add Service** → **Git** → pilih repo **TitipOS** → Zeabur mendeteksi `Dockerfile` dan
+   membangun image tanpa konfigurasi tambahan.
+3. **Add Service** → **Database** → **PostgreSQL**.
+4. Di service aplikasi, tab **Variables**, isi:
+
+   | Variabel | Nilai |
+   | --- | --- |
+   | `APP_ENV` | `production` |
+   | `APP_DEBUG` | `false` |
+   | `APP_KEY` | `base64:...` dari `openssl rand -base64 32` |
+   | `APP_URL` | domain yang diberikan Zeabur, mis. `https://titipos.zeabur.app` |
+   | `LOG_CHANNEL` | `stderr` |
+   | `DB_CONNECTION` | `pgsql` |
+   | `DB_URL` | `${POSTGRES_CONNECTION_STRING}` |
+   | `SESSION_DRIVER` | `database` |
+   | `CACHE_STORE` | `database` |
+   | `QUEUE_CONNECTION` | `database` |
+   | `PORT` | `8080` |
+
+5. Di tab **Networking**, pastikan service memakai port `8080` dan buat domain publik.
+6. Migrasi dan seeding berjalan otomatis saat container start, sama seperti di Render.
+
+Kredit gratis $5/bulan dihitung dari pemakaian memori (±$10/GB/bulan) dan egress; aplikasi
+kecil biasanya memakai $2–3/bulan. Kalau kredit habis, service berhenti sampai bulan berikutnya.
+Untuk pemakaian nyata jangka panjang, hosting berbayar murah (VPS atau cPanel) lebih hemat.
+
 ## Batasan paket gratis Render (perlu diketahui)
 
 - Web service **tidur setelah 15 menit tanpa trafik**; permintaan berikutnya butuh ±1 menit
@@ -63,7 +96,7 @@ docker build -t titipos .
 docker run -p 8080:8080 \
   -e APP_ENV=production -e APP_DEBUG=false \
   -e APP_KEY="base64:..." -e APP_URL="https://domainmu.com" \
-  -e DB_CONNECTION=pgsql -e DATABASE_URL="postgres://user:pass@host:5432/titipos" \
+  -e DB_CONNECTION=pgsql -e DB_URL="postgres://user:pass@host:5432/titipos" \
   titipos
 ```
 
